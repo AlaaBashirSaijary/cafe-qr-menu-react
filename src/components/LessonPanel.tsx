@@ -21,7 +21,7 @@ type Props = {
   onRefetch: () => void
 }
 
-/** لوحة صغيرة فوق المنيو: بتخليكي تبدّلي بين fetch و axios، وبين useEffect و TanStack Query */
+/** لوحة صغيرة فوق المنيو: بتخليك تبدّل بين fetch و axios، وبين useEffect و TanStack Query */
 export function LessonPanel(p: Props) {
   const status = p.isFetching
     ? 'عم يحمّل...'
@@ -35,7 +35,7 @@ export function LessonPanel(p: Props) {
     <Card className="mx-5 gap-4 rounded-2xl border-dashed py-4">
       <CardHeader className="px-4">
         <CardTitle className="font-display text-sm">مختبر الدرس التالت</CardTitle>
-        <CardDescription className="text-xs">نفس الشاشة، بس بدّلي طريقة جلب البيانات وشوفي الفرق</CardDescription>
+        <CardDescription className="text-xs">نفس الشاشة، بس بدّل طريقة جلب البيانات وشوف الفرق</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-4">
         <div className="flex items-center justify-between gap-3">

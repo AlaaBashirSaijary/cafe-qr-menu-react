@@ -17,18 +17,18 @@
 | **Hook** | دالة اسمها بيبلّش بـ `use`، بتخلّي الكومبوننت يحفظ حالة أو يعمل شغلة جانبية. وفينا نعمل hooks خاصة فينا لنجمّع منطق ونعيد استخدامه. | `src/hooks/` |
 | **useEffect** | لشي «جانبي» بيصير بعد الرسم: طلب API، حفظ بـ localStorage، تغيير عنوان التاب. بينعاد بس لما تتغيّر الاعتماديات، والـ cleanup بيلغي القديم. | `useMenuWithEffect.ts`، `useCart.ts`، `useTableFromQr.ts` |
 | **Custom hooks** | `useCart` (كل منطق السلة)، `useTableFromQr` (رقم الطاولة من رابط الـ QR)، `useMenu`، `useSendOrder` | `src/hooks/` |
-| **طريقتين للـ API** | نفس الطلب مكتوب مرة بـ `fetch` ومرة بـ `axios`، وفيكي تبدّلي بيناتهن من الشاشة. | `src/api/menu.ts` |
+| **طريقتين للـ API** | نفس الطلب مكتوب مرة بـ `fetch` ومرة بـ `axios`، وفيك تبدّل بيناتهن من الشاشة. | `src/api/menu.ts` |
 | **fetch** | موجودة بالمتصفح بلا مكتبة. بس لازم نفحص `response.ok` بإيدنا ونعمل `response.json()`. | `getMenuWithFetch` |
 | **axios** | مكتبة طلبات HTTP: بتحوّل JSON لحالها، بترمي خطأ على 4xx/5xx، وفيها `baseURL` و`timeout` و`interceptors`. | `src/api/http.ts` |
 | **TanStack Query** | بيدير «حالة السيرفر»: كاش حسب المفتاح، تحميل وخطأ جاهزين، إعادة محاولة، و`useMutation` لإرسال الطلب. | `useMenuQuery.ts`، `useSendOrder.ts`، `main.tsx` |
-| **shadcn/ui** | مو مكتبة بتنزّليها وبس، هي كومبوننتات بتنسخ لجوّا مشروعك وبتصير ملكك وبتعدّليها (Button، Card، Badge، Tabs، Switch، Label، Sonner). | `src/components/ui/` |
+| **shadcn/ui** | مو مكتبة بتنزّليها وبس، هي كومبوننتات بتنسخها لجوّا مشروعك وبتصير ملكك وبتعدّلها (Button، Card، Badge، Tabs، Switch، Label، Sonner). | `src/components/ui/` |
 | **forEach** | لفّة على مصفوفة لتعمل شي مع كل عنصر: جمع السلة، تقسيم الأصناف حسب الفئة، وحساب المجموع بالسيرفر. | `useCart.ts`، `App.tsx`، `fakeServer.ts` |
 
-### جرّبي «مختبر الدرس» بالشاشة
+### جرّب «مختبر الدرس» بالشاشة
 
-- بدّلي بين **fetch** و **axios**: نفس النتيجة، بس الكود مختلف.
-- بدّلي بين **useEffect** و **TanStack Query**: مع useEffect كل مرة في طلب جديد. مع TanStack لما ترجعي لطريقة جرّبتيها، البيانات بتطلع فوراً من الكاش.
-- شغّلي **وضع المطوّر**: بيبيّن فوق كل جزء من الشاشة أي hook ورا.
+- بدّل بين **fetch** و **axios**: نفس النتيجة، بس الكود مختلف.
+- بدّل بين **useEffect** و **TanStack Query**: مع useEffect كل مرة في طلب جديد. مع TanStack لما ترجع لطريقة جرّبتها، البيانات بتطلع فوراً من الكاش.
+- شغّل **وضع المطوّر**: بيبيّن فوق كل جزء من الشاشة أي hook ورا.
 
 ### قواعد الـ SRS يلي انطبقت
 
@@ -47,7 +47,7 @@
 | TanStack Query | `FutureBuilder` مع كاش وإعادة محاولة، أقرب لـ Riverpod `FutureProvider` |
 | `axios` | `dio` |
 | `fetch` | باكج `http` |
-| shadcn/ui | Widgets بتنسخيها لمشروعك وبتعدّليها بحرية |
+| shadcn/ui | Widgets بتنسخها لمشروعك وبتعدّلها بحرية |
 | `forEach` | `list.forEach` بـ Dart |
 
 أكبر فرق حسّيته: بـ Flutter الـ widget بيعيش ككائن، أما بـ React الكومبوننت دالة بتنعاد كل رسمة، وهيك الـ hooks هي يلي بتحفظ الحالة بين الرسمات. وقاعدة مهمة: ما منستدعي hook جوّا `if`.

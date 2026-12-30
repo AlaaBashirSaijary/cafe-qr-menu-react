@@ -5,7 +5,7 @@ import type { ApiClient, Menu } from '@/types'
 /**
  * الطريقة «الكلاسيكية»: useState + useEffect
  * منكتب بإيدنا: حالة التحميل، الخطأ، إلغاء الطلب القديم، وإعادة المحاولة.
- * هاد بالظبط الشغل يلي TanStack Query بيعمله عنا (شوفي useMenuQuery).
+ * هاد بالظبط الشغل يلي TanStack Query بيعمله عنا (شوف useMenuQuery).
  */
 export function useMenuWithEffect(client: ApiClient, enabled: boolean) {
   const [data, setData] = useState<Menu>()
