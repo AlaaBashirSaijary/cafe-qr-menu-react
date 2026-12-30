@@ -1,11 +1,11 @@
-import { Loader2, Send } from 'lucide-react'
+import { ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { formatSyp } from '@/lib/utils'
+import { formatMoney } from '@/lib/utils'
 import { DevTag } from './DevTag'
 
-type Props = { count: number; estimate: number; sending: boolean; onSend: () => void }
+type Props = { count: number; total: number; currency: string; onOpen: () => void }
 
-export function CartBar({ count, estimate, sending, onSend }: Props) {
+export function CartBar({ count, total, currency, onOpen }: Props) {
   if (count === 0) return null
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[440px] px-4 pb-4">
@@ -13,19 +13,16 @@ export function CartBar({ count, estimate, sending, onSend }: Props) {
         <div className="flex items-center gap-3">
           <div className="grid size-9 place-items-center rounded-full bg-primary font-display font-semibold">{count}</div>
           <div>
-            <b className="block font-display">{formatSyp(estimate)}</b>
-            {/* قاعدة من الحلقة الأولى: هاد تقديري، والنهائي بيحسبه السيرفر */}
-            <span className="text-[11px] text-white/60">تقديري، والنهائي بيحسبه السيرفر</span>
+            <b className="block font-display">{formatMoney(total, currency)}</b>
+            {/* قاعدة من الحلقة الأولى: المجموع بيحسبه السيرفر، مو الموبايل */}
+            <span className="text-[11px] text-white/60">المجموع محسوب من السيرفر</span>
             <div><DevTag className="mt-1">useCart() · forEach</DevTag></div>
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <Button size="lg" onClick={onSend} disabled={sending} className="font-display">
-            {sending ? <Loader2 className="animate-spin" /> : <Send className="rtl:-scale-x-100" />}
-            {sending ? 'عم نبعت...' : 'إرسال الطلب'}
-          </Button>
-          <DevTag>useMutation()</DevTag>
-        </div>
+        <Button size="lg" onClick={onOpen} className="font-display">
+          <ShoppingBag />
+          عرض السلة
+        </Button>
       </div>
     </div>
   )

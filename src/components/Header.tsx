@@ -1,7 +1,7 @@
 import { Coffee, QrCode } from 'lucide-react'
 import { DevTag } from './DevTag'
 
-export function Header({ cafe, openUntil, table }: { cafe?: string; openUntil?: string; table: string }) {
+export function Header({ table }: { table: string }) {
   return (
     <header className="sticky top-0 z-20 bg-background/90 px-5 pt-5 pb-3 backdrop-blur">
       <div className="flex items-center justify-between">
@@ -10,8 +10,8 @@ export function Header({ cafe, openUntil, table }: { cafe?: string; openUntil?: 
             <Coffee className="size-5" />
           </div>
           <div>
-            <b className="block font-display text-lg leading-tight">{cafe ?? '...'}</b>
-            <small className="text-xs text-muted-foreground">مفتوح الآن · حتى {openUntil ?? '...'}</small>
+            <b className="block font-display text-lg leading-tight">بيت البن</b>
+            <small className="text-xs text-muted-foreground">مفتوح الآن · حتى 12 ليلاً</small>
           </div>
         </div>
         <div className="flex flex-col items-end gap-1">

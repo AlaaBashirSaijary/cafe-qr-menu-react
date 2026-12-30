@@ -1,21 +1,19 @@
-import { http, wait } from './http'
-import type { ApiClient, Menu } from '@/types'
-
-const MENU_PATH = 'api/menu.json'
+import { API_URL, ApiError, http } from './http'
+import type { ApiClient, ApiResponse, Product } from '@/types'
 
 /**
  * الطريقة الأولى: fetch
  * موجودة بالمتصفح بدون أي مكتبة، بس:
- *  - لازم نتأكد بنفسنا من response.ok (fetch ما بترمي خطأ على 404 أو 500)
+ *  - fetch ما بترمي خطأ على 404 أو 500، فلازم نفحص response.ok بإيدنا
  *  - لازم نحوّل الرد لـ JSON بإيدنا بـ response.json()
  */
-export async function getMenuWithFetch(signal?: AbortSignal): Promise<Menu> {
-  await wait()
-  const response = await fetch(`${import.meta.env.BASE_URL}${MENU_PATH}`, { signal })
+export async function getMenuWithFetch(signal?: AbortSignal): Promise<Product[]> {
+  const response = await fetch(`${API_URL}/menu`, { signal, headers: { Accept: 'application/json' } })
   if (!response.ok) {
-    throw new Error(`fetch: السيرفر رجّع ${response.status}`)
+    throw new ApiError(`fetch: السيرفر رجّع ${response.status}`, response.status)
   }
-  return (await response.json()) as Menu
+  const json = (await response.json()) as ApiResponse<Product[]>
+  return json.data
 }
 
 /**
@@ -24,10 +22,9 @@ export async function getMenuWithFetch(signal?: AbortSignal): Promise<Menu> {
  *  - بيرمي خطأ لحاله إذا الحالة مو 2xx
  *  - فيه baseURL و timeout و interceptors من http.ts
  */
-export async function getMenuWithAxios(signal?: AbortSignal): Promise<Menu> {
-  await wait()
-  const { data } = await http.get<Menu>(MENU_PATH, { signal })
-  return data
+export async function getMenuWithAxios(signal?: AbortSignal): Promise<Product[]> {
+  const { data } = await http.get<ApiResponse<Product[]>>('/menu', { signal })
+  return data.data
 }
 
 /** منختار الطريقة حسب الزر يلي بالشاشة */

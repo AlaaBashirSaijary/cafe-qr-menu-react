@@ -1,119 +1,158 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { CartBar } from '@/components/CartBar'
+import { CartScreen } from '@/components/CartScreen'
 import { DevTag } from '@/components/DevTag'
 import { Header } from '@/components/Header'
 import { LessonPanel } from '@/components/LessonPanel'
 import { MenuItemCard } from '@/components/MenuItemCard'
+import { OrderScreen } from '@/components/OrderScreen'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Toaster } from '@/components/ui/sonner'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCart } from '@/hooks/useCart'
 import { DevModeContext } from '@/hooks/useDevMode'
 import { useMenu, type StateMode } from '@/hooks/useMenu'
-import { useSendOrder } from '@/hooks/useSendOrder'
+import { useOrder, usePlaceOrder } from '@/hooks/useOrder'
 import { useTableFromQr } from '@/hooks/useTableFromQr'
-import { formatSyp } from '@/lib/utils'
-import type { ApiClient, MenuItem } from '@/types'
+import { categories, lookOf } from '@/lib/catalog'
+import type { ApiClient, Product } from '@/types'
+
+type View = 'menu' | 'cart' | 'order'
 
 export default function App() {
+  const [view, setView] = useState<View>('menu')
   const [client, setClient] = useState<ApiClient>('axios')
   const [mode, setMode] = useState<StateMode>('query')
   const [devMode, setDevMode] = useState(false)
+  const [orderId, setOrderId] = useState<string | null>(null)
 
+  const table = useTableFromQr()
   const menu = useMenu(mode, client)
-  const table = useTableFromQr(menu.data?.cafe)
-  const cart = useCart(table, menu.data?.items)
-  const sendOrder = useSendOrder(table, client)
+  const cart = useCart(table)
+  const placeOrder = usePlaceOrder()
+  const order = useOrder(orderId)
+  const currency = cart.cart?.currency ?? 'EGP'
 
-  // forEach: منقسم الأصناف حسب الفئة مرة وحدة، ومنعيد الحساب بس لما تتغيّر البيانات
+  // forEach: منقسم المنيو حسب الفئة مرة وحدة، ومنعيد الحساب بس لما تتغيّر البيانات
   const byCategory = useMemo(() => {
-    const groups: Record<string, MenuItem[]> = {}
-    menu.data?.items.forEach((item) => {
-      ;(groups[item.category] ??= []).push(item)
+    const groups: Record<string, Product[]> = {}
+    menu.data?.forEach((product) => {
+      const category = lookOf(product).category
+      ;(groups[category] ??= []).push(product)
     })
     return groups
   }, [menu.data])
 
-  const send = () =>
-    sendOrder.mutate(cart.lines, {
-      onSuccess: (order) => {
-        cart.clear()
-        toast.success(`طلبك ${order.orderNumber} وصل للبارستا`, {
-          description: `طاولة ${order.table} · المجموع النهائي من السيرفر ${formatSyp(order.total)}`,
-        })
+  // أي خطأ من السيرفر (متل «السلة فاضية.») بيطلع كرسالة
+  const run = (p: Promise<unknown>) => p.catch((e: Error) => toast.error(e.message))
+
+  const send = () => {
+    if (!cart.cartId) return
+    placeOrder.mutate(cart.cartId, {
+      onSuccess: (o) => {
+        cart.reset() // السلة بتتقفل بعد الطلب
+        setOrderId(o.id)
+        setView('order')
       },
       onError: (e) => toast.error('ما انبعت الطلب', { description: e.message }),
     })
+  }
 
   return (
     <DevModeContext.Provider value={devMode}>
-      <div dir="rtl" className="mx-auto min-h-svh max-w-[440px] pb-32">
-        <Header cafe={menu.data?.cafe} openUntil={menu.data?.openUntil} table={table} />
+      <div dir="rtl" className="mx-auto min-h-svh max-w-[440px]">
+        <Header table={table} />
 
-        <section className="px-5 pt-2 pb-4">
-          <h1 className="font-display text-[26px] font-semibold leading-snug">شو بتحب تطلب اليوم؟</h1>
-          <p className="mt-1 text-sm text-muted-foreground">اطلب من طاولتك، وطلبك بيوصل للبارستا فوراً</p>
-        </section>
+        {view === 'cart' && (
+          <CartScreen
+            cart={cart.cart}
+            table={table}
+            pendingProductId={cart.pendingProductId}
+            sending={placeOrder.isPending}
+            onBack={() => setView('menu')}
+            onAdd={(id) => run(cart.add(id))}
+            onDecrement={(id) => run(cart.decrement(id))}
+            onSend={send}
+          />
+        )}
 
-        <LessonPanel
-          client={client}
-          onClient={setClient}
-          mode={mode}
-          onMode={setMode}
-          devMode={devMode}
-          onDevMode={setDevMode}
-          loadedIn={menu.loadedIn}
-          isFetching={menu.isFetching}
-          fromCache={menu.fromCache}
-          onRefetch={menu.refetch}
-        />
+        {view === 'order' && (
+          <OrderScreen order={order.data} loading={order.isLoading} table={table} onNew={() => setView('menu')} />
+        )}
 
-        <div className="px-5 pt-5">
-          <DevTag className="mb-2">{mode === 'query' ? `useQuery(['menu', '${client}'])` : `useEffect(() => ${client}(...), [client])`}</DevTag>
+        {view === 'menu' && (
+          <div className="pb-32">
+            <section className="px-5 pt-2 pb-4">
+              <h1 className="font-display text-[26px] font-semibold leading-snug">شو بتحب تطلب اليوم؟</h1>
+              <p className="mt-1 text-sm text-muted-foreground">اطلب من طاولتك، وطلبك بيوصل للبارستا فوراً</p>
+            </section>
 
-          {menu.error ? (
-            <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-              {menu.error.message}
-              <Button variant="link" onClick={menu.refetch}>جرّب مرة تانية</Button>
-            </div>
-          ) : !menu.data ? (
-            <MenuSkeleton />
-          ) : (
-            <Tabs defaultValue={menu.data.categories[0]?.id} dir="rtl">
-              <TabsList className="h-10 w-full rounded-full bg-secondary p-1">
-                {menu.data.categories.map((c) => (
-                  <TabsTrigger
-                    key={c.id}
-                    value={c.id}
-                    className="rounded-full font-display text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white"
-                  >
-                    {c.name}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              {menu.data.categories.map((c) => (
-                <TabsContent key={c.id} value={c.id} className="mt-3 flex flex-col gap-2.5">
-                  <div className="flex items-baseline justify-between">
-                    <b className="font-display">{c.name}</b>
-                    <span className="text-xs text-muted-foreground">{byCategory[c.id]?.length ?? 0} أصناف</span>
-                  </div>
-                  {byCategory[c.id]?.map((item) => (
-                    <MenuItemCard
-                      key={item.id}
-                      item={item}
-                      qty={cart.qtyOf(item.id)}
-                      onAdd={() => cart.add(item.id)}
-                      onDecrement={() => cart.decrement(item.id)}
-                    />
+            <LessonPanel
+              client={client}
+              onClient={setClient}
+              mode={mode}
+              onMode={setMode}
+              devMode={devMode}
+              onDevMode={setDevMode}
+              loadedIn={menu.loadedIn}
+              isFetching={menu.isFetching}
+              fromCache={menu.fromCache}
+              onRefetch={menu.refetch}
+            />
+
+            <div className="px-5 pt-5">
+              <DevTag className="mb-2">
+                {mode === 'query' ? `useQuery(['menu', '${client}'])` : `useEffect(() => ${client}('/menu'), [client])`}
+              </DevTag>
+
+              {menu.error ? (
+                <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+                  {menu.error.message}
+                  <Button variant="link" onClick={menu.refetch}>جرّب مرة تانية</Button>
+                </div>
+              ) : !menu.data ? (
+                <MenuSkeleton />
+              ) : (
+                <Tabs defaultValue="hot" dir="rtl">
+                  <TabsList className="h-10 w-full rounded-full bg-secondary p-1">
+                    {categories.map((c) => (
+                      <TabsTrigger
+                        key={c.id}
+                        value={c.id}
+                        className="rounded-full font-display text-[13px] data-[state=active]:bg-primary data-[state=active]:text-white"
+                      >
+                        {c.name}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                  {categories.map((c) => (
+                    <TabsContent key={c.id} value={c.id} className="mt-3 flex flex-col gap-2.5">
+                      <div className="flex items-baseline justify-between">
+                        <b className="font-display">{c.name}</b>
+                        <span className="text-xs text-muted-foreground">{byCategory[c.id]?.length ?? 0} أصناف</span>
+                      </div>
+                      {byCategory[c.id]?.map((product) => (
+                        <MenuItemCard
+                          key={product.id}
+                          product={product}
+                          currency={currency}
+                          qty={cart.qtyOf(product.id)}
+                          busy={cart.pendingProductId === product.id}
+                          onAdd={() => run(cart.add(product.id))}
+                          onDecrement={() => run(cart.decrement(product.id))}
+                        />
+                      ))}
+                    </TabsContent>
                   ))}
-                </TabsContent>
-              ))}
-            </Tabs>
-          )}
-        </div>
+                </Tabs>
+              )}
+            </div>
 
-        <CartBar count={cart.count} estimate={cart.estimate} sending={sendOrder.isPending} onSend={send} />
+            <CartBar count={cart.count} total={cart.cart?.total ?? 0} currency={currency} onOpen={() => setView('cart')} />
+          </div>
+        )}
+
         <Toaster position="top-center" dir="rtl" richColors />
       </div>
     </DevModeContext.Provider>

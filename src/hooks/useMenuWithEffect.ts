@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getMenu } from '@/api/menu'
-import type { ApiClient, Menu } from '@/types'
+import type { ApiClient, Product } from '@/types'
 
 /**
  * الطريقة «الكلاسيكية»: useState + useEffect
@@ -8,7 +8,7 @@ import type { ApiClient, Menu } from '@/types'
  * هاد بالظبط الشغل يلي TanStack Query بيعمله عنا (شوف useMenuQuery).
  */
 export function useMenuWithEffect(client: ApiClient, enabled: boolean) {
-  const [data, setData] = useState<Menu>()
+  const [data, setData] = useState<Product[]>()
   const [error, setError] = useState<Error | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [loadedIn, setLoadedIn] = useState<number>()

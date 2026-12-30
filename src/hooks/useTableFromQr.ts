@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react'
  * Custom hook: رقم الطاولة جاي من رابط الـ QR (مثلاً ?table=T04)
  * hook يعني دالة اسمها بيبلّش بـ use، وجوّاها منستعمل hooks تانية متل useEffect.
  */
-export function useTableFromQr(cafeName?: string) {
+export function useTableFromQr(cafeName = "بيت البن") {
   const table = useMemo(() => {
     const fromUrl = new URLSearchParams(window.location.search).get('table')
     return (fromUrl ?? 'T04').toUpperCase()
